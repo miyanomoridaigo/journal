@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator Journal</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #21262d;
+  --border: #30363d;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #58a6ff;
+  --accent2: #79c0ff;
+  --g0: #161b22;
+  --g1: #0e4429;
+  --g2: #006d32;
+  --g3: #26a641;
+  --g4: #39d353;
+  --danger: #f85149;
+  --warn: #d29922;
+  --r: 6px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans JP',sans-serif;min-height:100vh;font-size:14px;}
+.app{max-width:960px;margin:0 auto;padding:20px;}
+/* Header */
+.hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.logo{font-size:18px;font-weight:700;color:var(--accent);letter-spacing:-0.5px;}
+.logo em{color:var(--muted);font-style:normal;font-weight:400;}
+.hdr-date{font-size:12px;color:var(--muted);}
+/* Nav */
+.nav{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:4px;margin-bottom:20px;}
+.nb{flex:1;padding:8px;background:none;border:none;border-radius:4px;color:var(--muted);cursor:pointer;font-size:13px;transition:all .15s;}
+.nb:hover{color:var(--text);background:var(--surface2);}
+.nb.active{background:var(--accent);color:#fff;font-weight:600;}
+/* Card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px;}
+.card-title{font-size:15px;font-weight:600;margin-bottom:14px;}
+/* Buttons */
+.btn{padding:7px 14px;border-radius:var(--r);border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-p{background:var(--accent);color:#fff;} .btn-p:hover{background:var(--accent2);}
+.btn-s{background:var(--surface2);border:1px solid var(--border);color:var(--text);} .btn-s:hover{border-color:var(--accent);}
+.btn-d{background:rgba(248,81,73,.12);border:1px solid var(--danger);color:var(--danger);} .btn-d:hover{background:rgba(248,81,73,.22);}
+.btn-sm{padding:4px 10px;font-size:12px;}
+.btn-ico{width:28px;height:28px;padding:0;justify-content:center;font-size:15px;}
+/* Form */
+input[type=number],input[type=text]{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:7px 10px;font-size:13px;outline:none;transition:border-color .15s;}
+input[type=number]:focus,input[type=text]:focus{border-color:var(--accent);}
+/* Today */
+.date-big{font-size:22px;font-weight:700;margin-bottom:2px;}
+.date-sub{font-size:12px;color:var(--muted);margin-bottom:16px;}
+.task-list{display:flex;flex-direction:column;gap:8px;}
+.task-item{display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:all .15s;user-select:none;}
+.task-item:hover{border-color:var(--accent);}
+.task-item.done{border-color:var(--g3);background:rgba(38,166,65,.08);}
+.task-chk{width:20px;height:20px;border:2px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;transition:all .15s;}
+.task-item.done .task-chk{background:var(--g3);border-color:var(--g3);color:#fff;}
+.task-nm{font-size:14px;flex:1;}
+.task-item.done .task-nm{color:var(--muted);text-decoration:line-through;}
+.prog-wrap{margin-top:14px;}
+.prog-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px;}
+.prog-bg{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;background:var(--g3);transition:width .4s ease;}
+/* Sleep */
+.sleep-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.sleep-grp{display:flex;align-items:center;gap:6px;}
+.sleep-n{width:64px;text-align:center;}
+.sleep-lbl{color:var(--muted);font-size:12px;}
+/* Graph */
+.graph-scr{overflow-x:auto;padding-bottom:6px;}
+.g-cell{width:12px;height:12px;border-radius:2px;cursor:pointer;transition:opacity .1s;flex-shrink:0;}
+.g-cell:hover{opacity:.75;outline:1px solid rgba(255,255,255,.4);}
+.g-cell.l0{background:var(--g0);border:1px solid rgba(255,255,255,.06);}
+.g-cell.l1{background:var(--g1);}
+.g-cell.l2{background:var(--g2);}
+.g-cell.l3{background:var(--g3);}
+.g-cell.l4{background:var(--g4);}
+.g-cell.future{background:var(--surface2);border:1px solid rgba(255,255,255,.03);cursor:default;pointer-events:none;}
+.g-legend{display:flex;align-items:center;gap:5px;margin-top:8px;font-size:11px;color:var(--muted);}
+.l-cell{width:12px;height:12px;border-radius:2px;}
+/* Stats */
+.st-ctrl{display:flex;gap:6px;margin-bottom:14px;}
+.st-btn{padding:6px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);color:var(--muted);cursor:pointer;font-size:12px;transition:all .15s;}
+.st-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+.st-btn:hover:not(.active){border-color:var(--accent);color:var(--text);}
+.st-nav{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.st-nav-btn{width:28px;height:28px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);color:var(--text);cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.st-nav-btn:hover{border-color:var(--accent);}
+.st-nav-btn:disabled{opacity:.3;cursor:default;}
+.st-period{font-size:14px;font-weight:600;min-width:130px;text-align:center;}
+/* Summary cards */
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:14px;}
+.sum-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:12px;text-align:center;}
+.sum-val{font-size:22px;font-weight:700;color:var(--accent);line-height:1;margin-bottom:3px;}
+.sum-lbl{font-size:10px;color:var(--muted);}
+/* Table */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th,.tbl td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);font-size:12px;}
+.tbl th{color:var(--muted);font-weight:500;}
+.tbl tr:last-child td{border-bottom:none;}
+/* Mini bar */
+.mini-bar{display:flex;align-items:center;gap:6px;}
+.mini-bg{flex:1;height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+.mini-fill{height:100%;border-radius:3px;background:var(--g3);}
+/* Badge */
+.badge{display:inline-block;padding:2px 7px;border-radius:9px;font-size:11px;font-weight:600;}
+.b-g{background:rgba(38,166,65,.2);color:var(--g4);}
+.b-b{background:rgba(88,166,255,.15);color:var(--accent);}
+.b-gr{background:var(--surface2);color:var(--muted);}
+/* Month cal */
+.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px;}
+.m-cell{aspect-ratio:1;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;transition:opacity .1s;}
+.m-cell:hover{opacity:.8;}
+.m-cell.empty{cursor:default;}
+.m-cell.l0{background:var(--g0);border:1px solid rgba(255,255,255,.05);color:var(--muted);}
+.m-cell.l1{background:var(--g1);color:#adf;}
+.m-cell.l2{background:var(--g2);color:#adf;}
+.m-cell.l3{background:var(--g3);color:#fff;}
+.m-cell.l4{background:var(--g4);color:#000;}
+/* Year grid */
+.yr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.yr-month{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:10px;}
+.yr-month-ttl{font-size:11px;color:var(--muted);font-weight:600;margin-bottom:6px;}
+/* Sleep chart */
+.sleep-chart{display:flex;align-items:flex-end;gap:2px;height:72px;padding-top:4px;}
+.s-bar-w{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;}
+.s-bar{width:100%;border-radius:2px 2px 0 0;background:var(--accent);opacity:.65;transition:opacity .15s;min-height:2px;}
+.s-bar:hover{opacity:1;}
+.s-bar-lbl{font-size:8px;color:var(--muted);margin-top:2px;}
+/* Settings */
+.sec-ttl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.task-set-item{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.task-set-item input[type=text]{flex:1;}
+/* Divider */
+hr.div{border:none;border-top:1px solid var(--border);margin:14px 0;}
+/* Tooltip */
+#tip{position:fixed;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;font-size:11px;pointer-events:none;z-index:1000;display:none;max-width:200px;line-height:1.5;}
+/* Modal */
+.modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:100;}
+.modal-bg.show{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px;width:100%;max-width:380px;max-height:80vh;overflow-y:auto;}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.modal-ttl{font-size:15px;font-weight:600;}
+.modal-x{background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;line-height:1;padding:0 4px;}
+.modal-x:hover{color:var(--text);}
+/* Toast */
+#toast{position:fixed;bottom:18px;right:18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;font-size:12px;z-index:200;transition:all .3s;transform:translateY(50px);opacity:0;}
+#toast.show{transform:translateY(0);opacity:1;}
+#toast.ok{border-color:var(--g3);color:var(--g4);}
+#toast.err{border-color:var(--danger);color:var(--danger);}
+/* File input */
+#fileInput{display:none;}
+.import-lbl{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);color:var(--text);cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;}
+.import-lbl:hover{border-color:var(--accent);}
+.io-grp{display:flex;gap:8px;flex-wrap:wrap;}
+/* Responsive */
+@media(max-width:600px){.app{padding:10px;}.yr-grid{grid-template-columns:repeat(2,1fr);}.sum-grid{grid-template-columns:repeat(2,1fr);}.nb{font-size:11px;padding:7px 4px;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div class="logo">Creator <em>Journal</em></div>
+    <div class="hdr-date" id="hdrDate"></div>
+  </div>
+  <nav class="nav">
+    <button class="nb active" data-tab="today" onclick="switchTab('today')">📝 今日</button>
+    <button class="nb" data-tab="graph" onclick="switchTab('graph')">🌿 記録グラフ</button>
+    <button class="nb" data-tab="stats" onclick="switchTab('stats')">📊 統計</button>
+    <button class="nb" data-tab="settings" onclick="switchTab('settings')">⚙️ 設定</button>
+  </nav>
+  <div id="tabContent"></div>
+</div>
+
+<div id="tip"></div>
+<div class="modal-bg" id="modalBg" onclick="closeMBg(event)">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-ttl" id="modalTtl"></div>
+      <button class="modal-x" onclick="closeModal()">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<input type="file" id="fileInput" accept=".json,.csv" onchange="handleImport(event)">
+
+<script>
+// ── STORAGE KEYS ──────────────────────────────────────────
+const K = { tasks:'cj_tasks', records:'cj_records', settings:'cj_settings' };
+
+// ── STATE ─────────────────────────────────────────────────
+let S = {
+  tasks: [],
+  records: {},
+  settings: { maxTasks: 5 },
+  tab: 'today',
+  statsMode: 'day',
+  statsYear: new Date().getFullYear(),
+  statsMonth: new Date().getMonth(),
+  statsDay: new Date().getDate(),
+  graphYear: new Date().getFullYear(),
+};
+
+// ── LOAD / SAVE ───────────────────────────────────────────
+function load() {
+  try {
+    const t = localStorage.getItem(K.tasks);
+    const r = localStorage.getItem(K.records);
+    const s = localStorage.getItem(K.settings);
+    if (t) S.tasks = JSON.parse(t);
+    if (r) S.records = JSON.parse(r);
+    if (s) S.settings = { ...S.settings, ...JSON.parse(s) };
+  } catch(e) {}
+  if (S.tasks.length === 0) {
+    S.tasks = [
+      { id:'t1', name:'執筆', enabled:true },
+      { id:'t2', name:'運動・ストレッチ', enabled:true },
+      { id:'t3', name:'読書', enabled:true },
+      { id:'t4', name:'漫画読む', enabled:true },
+      { id:'t5', name:'新作のためのインプット', enabled:true },
+    ];
+    saveTasks();
+  }
+}
+function saveTasks(){ localStorage.setItem(K.tasks, JSON.stringify(S.tasks)); }
+function saveRec(){ localStorage.setItem(K.records, JSON.stringify(S.records)); }
+function saveCfg(){ localStorage.setItem(K.settings, JSON.stringify(S.settings)); }
+
+// ── DATE UTILS ────────────────────────────────────────────
+const DJ = ['日','月','火','水','木','金','土'];
+const MJ = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+
+function ds(y,m,d){ return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function todayStr(){ const n=new Date(); return ds(n.getFullYear(),n.getMonth(),n.getDate()); }
+function tds(date){ return ds(date.getFullYear(),date.getMonth(),date.getDate()); }
+function fmtDate(s){ const [y,m,d]=s.split('-'); return `${y}年${+m}月${+d}日`; }
+function daysInMonth(y,m){ return new Date(y,m+1,0).getDate(); }
+function stateDateStr(){
+  return ds(S.statsYear, S.statsMonth, Math.min(S.statsDay, daysInMonth(S.statsYear, S.statsMonth)));
+}
+
+// ── RECORD UTILS ──────────────────────────────────────────
+function getRec(dateStr){ return S.records[dateStr] || { tasks:{}, sleep:null }; }
+function compRate(dateStr){
+  const rec = getRec(dateStr);
+  const en = S.tasks.filter(t=>t.enabled);
+  if (!en.length) return 0;
+  return en.filter(t=>rec.tasks[t.id]).length / en.length;
+}
+function level(rate){
+  if (rate===0) return 0;
+  if (rate<=0.25) return 1;
+  if (rate<=0.5) return 2;
+  if (rate<=0.75) return 3;
+  return 4;
+}
+function cellLevel(dateStr){
+  if (!S.records[dateStr]) return 0;
+  return level(compRate(dateStr));
+}
+function fmtSleep(h){
+  if (h===null||h===undefined) return '未記録';
+  const hh=Math.floor(h), mm=Math.round((h%1)*60);
+  if (mm===0) return `${hh}時間`;
+  return `${hh}時間${mm}分`;
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── TAB ───────────────────────────────────────────────────
+function switchTab(tab){
+  S.tab = tab;
+  document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  render();
+}
+function render(){
+  const el = document.getElementById('tabContent');
+  switch(S.tab){
+    case 'today':    el.innerHTML = todayHTML(); break;
+    case 'graph':    el.innerHTML = graphHTML(); break;
+    case 'stats':    el.innerHTML = statsHTML(); break;
+    case 'settings': el.innerHTML = settingsHTML(); break;
+  }
+}
+
+// ── TODAY ─────────────────────────────────────────────────
+function todayHTML(){
+  const today = todayStr();
+  const rec = getRec(today);
+  const en = S.tasks.filter(t=>t.enabled);
+  const done = en.filter(t=>rec.tasks[t.id]).length;
+  const pct = en.length ? Math.round(done/en.length*100) : 0;
+  const nd = new Date();
+  const sleepH = rec.sleep!==null ? Math.floor(rec.sleep) : '';
+  const sleepM = rec.sleep!==null ? Math.round((rec.sleep%1)*60) : '';
+
+  return `
+  <div class="card">
+    <div class="date-big">${nd.getFullYear()}年${nd.getMonth()+1}月${nd.getDate()}日（${DJ[nd.getDay()]}）</div>
+    <div class="date-sub">今日のタスク — ${done}/${en.length} 完了</div>
+    ${en.length===0
+      ? `<div style="color:var(--muted);text-align:center;padding:20px 0;">タスクが未設定です。「設定」から追加してください。</div>`
+      : `<div class="task-list">
+          ${en.map(t=>`
+          <div class="task-item ${rec.tasks[t.id]?'done':''}" onclick="toggleTask('${t.id}')">
+            <div class="task-chk">${rec.tasks[t.id]?'✓':''}</div>
+            <div class="task-nm">${esc(t.name)}</div>
+          </div>`).join('')}
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-labels"><span>達成率</span><span>${pct}%</span></div>
+          <div class="prog-bg"><div class="prog-fill" style="width:${pct}%"></div></div>
+        </div>`
+    }
+  </div>
+  <div class="card">
+    <div class="card-title">💤 睡眠記録</div>
+    <div class="sleep-row">
+      <div class="sleep-grp">
+        <input type="number" class="sleep-n" id="sleepH" min="0" max="24" value="${sleepH}" placeholder="0">
+        <span class="sleep-lbl">時間</span>
+      </div>
+      <div class="sleep-grp">
+        <input type="number" class="sleep-n" id="sleepM" min="0" max="59" step="5" value="${sleepM}" placeholder="0">
+        <span class="sleep-lbl">分</span>
+      </div>
+      <button class="btn btn-s btn-sm" onclick="saveSleep()">保存</button>
+      ${rec.sleep!==null?`<span style="font-size:12px;color:var(--muted);">記録済: ${fmtSleep(rec.sleep)}</span>`:''}
+    </div>
+  </div>`;
+}
+
+function toggleTask(tid){
+  const today = todayStr();
+  if (!S.records[today]) S.records[today]={ tasks:{}, sleep:null };
+  S.records[today].tasks[tid] = !S.records[today].tasks[tid];
+  saveRec(); render();
+}
+function saveSleep(){
+  const h = parseFloat(document.getElementById('sleepH').value)||0;
+  const m = parseFloat(document.getElementById('sleepM').value)||0;
+  const total = h + m/60;
+  const today = todayStr();
+  if (!S.records[today]) S.records[today]={ tasks:{}, sleep:null };
+  S.records[today].sleep = total>0 ? Math.round(total*100)/100 : null;
+  saveRec(); toast('睡眠時間を保存しました','ok'); render();
+}
+
+// ── GRAPH ─────────────────────────────────────────────────
+function graphHTML(){
+  const year = S.graphYear;
+  const years = availYears();
+  const today = new Date();
+  const todayS = todayStr();
+
+  // build weeks: start from the Sunday on/before Jan 1
+  const jan1 = new Date(year,0,1);
+  const cur = new Date(jan1);
+  cur.setDate(cur.getDate() - cur.getDay()); // back to Sunday
+
+  const dec31 = new Date(year,11,31);
+  const weeks = [];
+  while (cur <= dec31) {
+    const wk = [];
+    for (let d=0; d<7; d++) {
+      wk.push({ ds:tds(cur), inYear:cur.getFullYear()===year, future:cur>today });
+      cur.setDate(cur.getDate()+1);
+    }
+    weeks.push(wk);
+  }
+
+  // month label positions
+  const mPos = [];
+  let lastM = -1;
+  weeks.forEach((wk,wi)=>{
+    const first = wk.find(d=>d.inYear);
+    if (first) {
+      const m = new Date(first.ds+'T00:00:00').getMonth();
+      if (m!==lastM){ mPos.push({wi,lbl:MJ[m]}); lastM=m; }
+    }
+  });
+
+  // year stats
+  const allDays = weeks.flat().filter(d=>d.inYear&&!d.future);
+  const recDays = allDays.filter(d=>S.records[d.ds]);
+  const en = S.tasks.filter(t=>t.enabled);
+  const totalDone = recDays.reduce((sum,d)=>{
+    const r=getRec(d.ds); return sum+en.filter(t=>r.tasks[t.id]).length;
+  },0);
+  const sleepDays = recDays.filter(d=>S.records[d.ds]?.sleep!=null);
+  const avgSleep = sleepDays.length ? sleepDays.reduce((s,d)=>s+S.records[d.ds].sleep,0)/sleepDays.length : null;
+  const avgPct = en.length&&recDays.length ? Math.round(totalDone/(recDays.length*en.length)*100) : 0;
+
+  const cellsHTML = weeks.map(wk=>`
+    <div style="display:flex;flex-direction:column;gap:2px;">
+      ${wk.map(d=>{
+        if (!d.inYear) return `<div style="width:12px;height:12px;"></div>`;
+        if (d.future) return `<div class="g-cell future"></div>`;
+        const lv = cellLevel(d.ds);
+        const isT = d.ds===todayS;
+        return `<div class="g-cell l${lv}" data-ds="${d.ds}"
+          style="${isT?'outline:2px solid var(--accent);outline-offset:0px;':''}"
+          onmouseenter="showTip(event,'${d.ds}')" onmouseleave="hideTip()"
+          onclick="openDay('${d.ds}')"></div>`;
+      }).join('')}
+    </div>`).join('');
+
+  const monthLabels = weeks.map((_,wi)=>{
+    const p = mPos.find(x=>x.wi===wi);
+    return `<div style="width:14px;font-size:9px;color:var(--muted);white-space:nowrap;overflow:visible;">${p?p.lbl:''}</div>`;
+  }).join('');
+
+  return `
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+      <select onchange="S.graphYear=+this.value;render()" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:6px 8px;font-size:13px;">
+        ${years.map(y=>`<option value="${y}" ${y===year?'selected':''}>${y}年</option>`).join('')}
+      </select>
+      <span style="font-size:12px;color:var(--muted);">${recDays.length}日間記録済</span>
+    </div>
+    <div class="graph-scr">
+      <div style="display:flex;">
+        <div style="display:flex;flex-direction:column;gap:2px;margin-right:4px;padding-top:22px;">
+          ${['','月','','水','','金',''].map(l=>`<div style="height:12px;font-size:9px;color:var(--muted);line-height:12px;">${l}</div>`).join('')}
+        </div>
+        <div>
+          <div style="display:flex;gap:2px;height:20px;margin-bottom:2px;">${monthLabels}</div>
+          <div style="display:flex;gap:2px;">${cellsHTML}</div>
+        </div>
+      </div>
+    </div>
+    <div class="g-legend">
+      <span>少ない</span>
+      <div class="l-cell" style="background:var(--g0);border:1px solid rgba(255,255,255,.1);"></div>
+      <div class="l-cell" style="background:var(--g1);"></div>
+      <div class="l-cell" style="background:var(--g2);"></div>
+      <div class="l-cell" style="background:var(--g3);"></div>
+      <div class="l-cell" style="background:var(--g4);"></div>
+      <span>多い</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">${year}年のまとめ</div>
+    <div class="sum-grid">
+      <div class="sum-card"><div class="sum-val">${recDays.length}</div><div class="sum-lbl">記録日数</div></div>
+      <div class="sum-card"><div class="sum-val">${totalDone}</div><div class="sum-lbl">完了タスク計</div></div>
+      <div class="sum-card"><div class="sum-val">${avgPct}%</div><div class="sum-lbl">平均達成率</div></div>
+      <div class="sum-card"><div class="sum-val">${avgSleep!==null?fmtSleep(avgSleep):'—'}</div><div class="sum-lbl">平均睡眠</div></div>
+    </div>
+  </div>`;
+}
+
+function availYears(){
+  const cy = new Date().getFullYear();
+  const ys = new Set([cy]);
+  Object.keys(S.records).forEach(d=>ys.add(+d.slice(0,4)));
+  return [...ys].sort((a,b)=>b-a);
+}
+function showTip(e, dateStr){
+  const tip = document.getElementById('tip');
+  const rec = getRec(dateStr);
+  const en = S.tasks.filter(t=>t.enabled);
+  const done = en.filter(t=>rec.tasks[t.id]).length;
+  const pct = en.length ? Math.round(done/en.length*100) : 0;
+  tip.innerHTML = `<b>${fmtDate(dateStr)}</b><br>達成率: ${done}/${en.length} (${pct}%)`
+    + (rec.sleep!==null?`<br>睡眠: ${fmtSleep(rec.sleep)}`:'');
+  tip.style.display='block';
+  const x=e.clientX+12, y=e.clientY-10;
+  tip.style.left=Math.min(x,window.innerWidth-210)+'px';
+  tip.style.top=Math.max(y,6)+'px';
+}
+function hideTip(){ document.getElementById('tip').style.display='none'; }
+function openDay(dateStr){
+  const rec = getRec(dateStr);
+  const en = S.tasks.filter(t=>t.enabled);
+  const done = en.filter(t=>rec.tasks[t.id]).length;
+  let body = en.map(t=>{
+    const ok = rec.tasks[t.id];
+    return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);">
+      <span style="color:${ok?'var(--g4)':'var(--muted);'}">${ok?'✓':'○'}</span>
+      <span style="${ok?'':'color:var(--muted);'}">${esc(t.name)}</span>
+    </div>`;
+  }).join('');
+  body += `<div style="margin-top:10px;font-size:12px;color:var(--muted);">
+    達成率: ${done}/${en.length} &nbsp;|&nbsp; 睡眠: ${fmtSleep(rec.sleep)}
+  </div>`;
+  document.getElementById('modalTtl').textContent = fmtDate(dateStr);
+  document.getElementById('modalBody').innerHTML = body;
+  document.getElementById('modalBg').classList.add('show');
+}
+function closeMBg(e){ if(e.target===document.getElementById('modalBg')) closeModal(); }
+function closeModal(){ document.getElementById('modalBg').classList.remove('show'); }
+
+// ── STATS ─────────────────────────────────────────────────
+function statsHTML(){
+  return `<div class="card">
+    <div class="st-ctrl">
+      <button class="st-btn ${S.statsMode==='day'?'active':''}" onclick="setMode('day')">日別</button>
+      <button class="st-btn ${S.statsMode==='month'?'active':''}" onclick="setMode('month')">月別</button>
+      <button class="st-btn ${S.statsMode==='year'?'active':''}" onclick="setMode('year')">年別</button>
+    </div>
+    ${S.statsMode==='day'?dayStatsHTML():S.statsMode==='month'?monthStatsHTML():yearStatsHTML()}
+  </div>`;
+}
+function setMode(m){ S.statsMode=m; render(); }
+
+function dayStatsHTML(){
+  const dateStr = stateDateStr();
+  const rec = getRec(dateStr);
+  const en = S.tasks.filter(t=>t.enabled);
+  const nd = new Date(dateStr+'T00:00:00');
+  const isToday = dateStr===todayStr();
+  return `
+  <div class="st-nav">
+    <button class="st-nav-btn" onclick="navStats(-1)">‹</button>
+    <div class="st-period">${fmtDate(dateStr)}（${DJ[nd.getDay()]}）</div>
+    <button class="st-nav-btn" onclick="navStats(1)" ${isToday?'disabled':''}>›</button>
+  </div>
+  ${en.length===0?`<div style="color:var(--muted);text-align:center;padding:20px 0;">タスクが未設定です</div>`:`
+  <table class="tbl">
+    <thead><tr><th>タスク</th><th>状態</th></tr></thead>
+    <tbody>
+      ${en.map(t=>`<tr>
+        <td>${esc(t.name)}</td>
+        <td><span class="badge ${rec.tasks[t.id]?'b-g':'b-gr'}">${rec.tasks[t.id]?'完了':'未完了'}</span></td>
+      </tr>`).join('')}
+      <tr><td style="color:var(--muted);">睡眠時間</td><td><span class="badge b-b">${fmtSleep(rec.sleep)}</span></td></tr>
+    </tbody>
+  </table>`}`;
+}
+
+function monthStatsHTML(){
+  const y=S.statsYear, m=S.statsMonth;
+  const days=daysInMonth(y,m);
+  const en=S.tasks.filter(t=>t.enabled);
+  const mData=[]; let tDone=0,tPoss=0,sleepSum=0,sleepCt=0;
+  for(let d=1;d<=days;d++){
+    const dStr=ds(y,m,d);
+    const rec=getRec(dStr);
+    const done=en.filter(t=>rec.tasks[t.id]).length;
+    const r=en.length?done/en.length:0;
+    mData.push({d,dStr,done,r,sleep:rec.sleep});
+    tDone+=done; tPoss+=en.length;
+    if(rec.sleep!==null){sleepSum+=rec.sleep;sleepCt++;}
+  }
+  const avgPct=tPoss?Math.round(tDone/tPoss*100):0;
+  const avgSlp=sleepCt?sleepSum/sleepCt:null;
+  const fdow=new Date(y,m,1).getDay();
+
+  return `
+  <div class="st-nav">
+    <button class="st-nav-btn" onclick="navStats(-1)">‹</button>
+    <div class="st-period">${y}年${m+1}月</div>
+    <button class="st-nav-btn" onclick="navStats(1)">›</button>
+  </div>
+  <div class="sum-grid">
+    <div class="sum-card"><div class="sum-val">${avgPct}%</div><div class="sum-lbl">平均達成率</div></div>
+    <div class="sum-card"><div class="sum-val">${tDone}</div><div class="sum-lbl">完了タスク計</div></div>
+    <div class="sum-card"><div class="sum-val">${avgSlp!==null?fmtSleep(avgSlp):'—'}</div><div class="sum-lbl">平均睡眠</div></div>
+    <div class="sum-card"><div class="sum-val">${sleepCt}</div><div class="sum-lbl">睡眠記録日</div></div>
+  </div>
+  <div style="margin-bottom:4px;">
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px;">
+      ${DJ.map(d=>`<div style="text-align:center;font-size:9px;color:var(--muted);">${d}</div>`).join('')}
+    </div>
+    <div class="month-grid">
+      ${Array(fdow).fill('<div class="m-cell empty"></div>').join('')}
+      ${mData.map(({d,dStr,r})=>{
+        const lv=S.records[dStr]?level(r):0;
+        const isT=dStr===todayStr();
+        return `<div class="m-cell l${lv}" onclick="openDay('${dStr}')"
+          style="${isT?'outline:2px solid var(--accent);':''}" title="${fmtDate(dStr)}">${d}</div>`;
+      }).join('')}
+    </div>
+  </div>
+  ${sleepCt>0?`
+  <hr class="div">
+  <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">睡眠時間推移</div>
+  <div class="sleep-chart">
+    ${mData.map(({d,sleep})=>{
+      const pct=sleep!==null?Math.min(sleep/12*100,100):0;
+      return `<div class="s-bar-w" title="${d}日: ${sleep!==null?fmtSleep(sleep):'未記録'}">
+        <div style="flex:1;display:flex;align-items:flex-end;">
+          <div class="s-bar" style="height:${pct}%;width:100%;background:${sleep!==null?'var(--accent)':'transparent'};"></div>
+        </div>
+        <div class="s-bar-lbl">${d%5===0?d:''}</div>
+      </div>`;
+    }).join('')}
+  </div>
+  `:''}`;
+}
+
+function yearStatsHTML(){
+  const y=S.statsYear;
+  const en=S.tasks.filter(t=>t.enabled);
+  const md=[];
+  for(let m=0;m<12;m++){
+    const days=daysInMonth(y,m);
+    let td=0,tp=0,ss=0,sc=0,rd=0;
+    for(let d=1;d<=days;d++){
+      const dStr=ds(y,m,d);
+      if(!S.records[dStr]) continue;
+      rd++;
+      const rec=getRec(dStr);
+      const done=en.filter(t=>rec.tasks[t.id]).length;
+      td+=done; tp+=en.length;
+      if(rec.sleep!==null){ss+=rec.sleep;sc++;}
+    }
+    md.push({m,rd,avgPct:tp?Math.round(td/tp*100):0,avgSlp:sc?ss/sc:null,td});
+  }
+  const totRd=md.reduce((s,x)=>s+x.rd,0);
+  const totDn=md.reduce((s,x)=>s+x.td,0);
+  const recMos=md.filter(x=>x.rd>0);
+  const avgYr=recMos.length?Math.round(recMos.reduce((s,x)=>s+x.avgPct,0)/recMos.length):0;
+
+  return `
+  <div class="st-nav">
+    <button class="st-nav-btn" onclick="navStats(-1)">‹</button>
+    <div class="st-period">${y}年</div>
+    <button class="st-nav-btn" onclick="navStats(1)">›</button>
+  </div>
+  <div class="sum-grid">
+    <div class="sum-card"><div class="sum-val">${totRd}</div><div class="sum-lbl">記録日数</div></div>
+    <div class="sum-card"><div class="sum-val">${totDn}</div><div class="sum-lbl">完了タスク計</div></div>
+    <div class="sum-card"><div class="sum-val">${avgYr}%</div><div class="sum-lbl">平均達成率</div></div>
+  </div>
+  <table class="tbl">
+    <thead><tr><th>月</th><th>記録日数</th><th>達成率</th><th>平均睡眠</th></tr></thead>
+    <tbody>
+      ${md.map(({m,rd,avgPct,avgSlp})=>`
+      <tr>
+        <td>${m+1}月</td>
+        <td>${rd}日</td>
+        <td><div class="mini-bar"><div class="mini-bg"><div class="mini-fill" style="width:${avgPct}%;"></div></div>
+          <span style="font-size:11px;min-width:30px;">${rd>0?avgPct+'%':'—'}</span></div></td>
+        <td style="font-size:11px;">${avgSlp!==null?fmtSleep(avgSlp):'—'}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function navStats(dir){
+  if(S.statsMode==='day'){
+    const d=new Date(S.statsYear,S.statsMonth,S.statsDay);
+    d.setDate(d.getDate()+dir);
+    S.statsYear=d.getFullYear(); S.statsMonth=d.getMonth(); S.statsDay=d.getDate();
+  } else if(S.statsMode==='month'){
+    const d=new Date(S.statsYear,S.statsMonth,1);
+    d.setMonth(d.getMonth()+dir);
+    S.statsYear=d.getFullYear(); S.statsMonth=d.getMonth();
+  } else {
+    S.statsYear+=dir;
+  }
+  render();
+}
+
+// ── SETTINGS ──────────────────────────────────────────────
+function settingsHTML(){
+  const mx=S.settings.maxTasks;
+  return `
+  <div class="card">
+    <div class="card-title">⚙️ タスク設定</div>
+    <div style="margin-bottom:14px;">
+      <div class="sec-ttl">最大タスク数</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <input type="number" id="mxInp" value="${mx}" min="1" max="20" style="width:64px;"
+          onchange="S.settings.maxTasks=Math.max(1,Math.min(20,+this.value));saveCfg();render()">
+        <span style="font-size:12px;color:var(--muted);">個まで設定可能（現在 ${S.tasks.length}/${mx} 個）</span>
+      </div>
+    </div>
+    <hr class="div">
+    <div>
+      <div class="sec-ttl">タスク一覧</div>
+      ${S.tasks.map(t=>`
+      <div class="task-set-item">
+        <input type="checkbox" id="te_${t.id}" ${t.enabled?'checked':''}
+          onchange="toggleEn('${t.id}',this.checked)" style="width:16px;height:16px;cursor:pointer;accent-color:var(--accent);">
+        <input type="text" id="tn_${t.id}" value="${esc(t.name)}" maxlength="50" placeholder="タスク名"
+          onblur="updateName('${t.id}',this.value)" onkeydown="if(event.key==='Enter')this.blur()">
+        <button class="btn btn-d btn-sm btn-ico" onclick="delTask('${t.id}')">×</button>
+      </div>`).join('')}
+      ${S.tasks.length<mx
+        ?`<button class="btn btn-s" style="margin-top:8px;" onclick="addTask()">＋ タスクを追加</button>`
+        :`<div style="font-size:11px;color:var(--muted);margin-top:6px;">最大${mx}個に達しています</div>`}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">💾 データ管理</div>
+    <div class="sec-ttl">エクスポート</div>
+    <div class="io-grp" style="margin-bottom:14px;">
+      <button class="btn btn-s" onclick="exportData('json')">📥 JSONで保存</button>
+      <button class="btn btn-s" onclick="exportData('csv')">📥 CSVで保存</button>
+    </div>
+    <hr class="div">
+    <div class="sec-ttl">インポート</div>
+    <div class="io-grp" style="margin-bottom:6px;">
+      <label class="import-lbl" for="fileInput">📤 ファイルを読み込む（JSON / CSV）</label>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:14px;">※ 既存データとマージされます</div>
+    <hr class="div">
+    <div class="sec-ttl" style="color:var(--danger);">危険ゾーン</div>
+    <button class="btn btn-d" onclick="clearAll()">🗑️ すべての記録を削除</button>
+  </div>`;
+}
+
+function toggleEn(id,v){ const t=S.tasks.find(x=>x.id===id); if(t){t.enabled=v;saveTasks();} }
+function updateName(id,v){ const t=S.tasks.find(x=>x.id===id); if(t&&v.trim()){t.name=v.trim();saveTasks();} }
+function addTask(){
+  if(S.tasks.length>=S.settings.maxTasks) return;
+  const id='t'+Date.now();
+  S.tasks.push({id,name:'新しいタスク',enabled:true});
+  saveTasks(); render();
+  setTimeout(()=>{ const el=document.getElementById('tn_'+id); if(el){el.focus();el.select();} },60);
+}
+function delTask(id){
+  if(!confirm('このタスクを削除しますか？')) return;
+  S.tasks=S.tasks.filter(t=>t.id!==id); saveTasks(); render();
+}
+
+// ── EXPORT / IMPORT ───────────────────────────────────────
+function exportData(fmt){
+  let content, fname, mime;
+  if(fmt==='json'){
+    content=JSON.stringify({tasks:S.tasks,records:S.records,settings:S.settings,exportedAt:new Date().toISOString()},null,2);
+    fname=`creator-journal-${todayStr()}.json`; mime='application/json';
+  } else {
+    const en=S.tasks;
+    const hdrs=['date',...en.map(t=>`task:${t.name}`),'sleep_hours','completion_pct'];
+    const rows=[hdrs.join(',')];
+    Object.entries(S.records).sort().forEach(([d,rec])=>{
+      const enT=en.filter(t=>t.enabled);
+      const done=enT.filter(t=>rec.tasks[t.id]).length;
+      const pct=enT.length?Math.round(done/enT.length*100):0;
+      rows.push([d,...en.map(t=>rec.tasks[t.id]?'1':'0'),rec.sleep!==null?rec.sleep.toFixed(2):'',pct].map(v=>`"${v}"`).join(','));
+    });
+    content='\uFEFF'+rows.join('\n');
+    fname=`creator-journal-${todayStr()}.csv`; mime='text/csv;charset=utf-8';
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type:mime}));
+  a.download=fname; a.click();
+  toast(`${fmt.toUpperCase()}を保存しました`,'ok');
+}
+
+function handleImport(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try {
+      const txt=ev.target.result;
+      if(file.name.endsWith('.json')){
+        const data=JSON.parse(txt);
+        if(data.tasks) S.tasks=data.tasks;
+        if(data.records) S.records={...S.records,...data.records};
+        if(data.settings) S.settings={...S.settings,...data.settings};
+        saveTasks(); saveRec(); saveCfg();
+        toast('JSONをインポートしました','ok');
+      } else {
+        const lines=txt.replace(/^\uFEFF/,'').split('\n').filter(l=>l.trim());
+        const hdrs=lines[0].split(',').map(h=>h.replace(/"/g,'').trim());
+        for(let i=1;i<lines.length;i++){
+          const vals=lines[i].split(',').map(v=>v.replace(/"/g,'').trim());
+          const row={}; hdrs.forEach((h,idx)=>row[h]=vals[idx]);
+          const dStr=row['date'];
+          if(!dStr||!/^\d{4}-\d{2}-\d{2}$/.test(dStr)) continue;
+          if(!S.records[dStr]) S.records[dStr]={tasks:{},sleep:null};
+          if(row['sleep_hours']&&row['sleep_hours']!=='') S.records[dStr].sleep=parseFloat(row['sleep_hours']);
+          hdrs.filter(h=>h.startsWith('task:')).forEach(h=>{
+            const nm=h.slice(5);
+            const t=S.tasks.find(x=>x.name===nm);
+            if(t) S.records[dStr].tasks[t.id]=row[h]==='1';
+          });
+        }
+        saveRec(); toast('CSVをインポートしました','ok');
+      }
+      render();
+    } catch(err){ toast('インポート失敗: '+err.message,'err'); }
+  };
+  reader.readAsText(file,'UTF-8');
+  e.target.value='';
+}
+
+function clearAll(){
+  if(!confirm('すべての記録を削除しますか？この操作は元に戻せません。')) return;
+  S.records={}; saveRec(); toast('記録を削除しました','ok'); render();
+}
+
+// ── TOAST ─────────────────────────────────────────────────
+function toast(msg,type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className=`toast show ${type}`;
+  setTimeout(()=>el.className='toast',3000);
+}
+
+// ── INIT ─────────────────────────────────────────────────
+load();
+const now=new Date();
+document.getElementById('hdrDate').textContent=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日（${DJ[now.getDay()]}）`;
+render();
+</script>
+</body>
+</html>
