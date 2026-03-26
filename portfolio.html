@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宮之森大悟 — 小説家 / プログラマー</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600;700&family=Noto+Sans+JP:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #0d0d0f;
+      --bg2:       #13131a;
+      --bg3:       #1a1a24;
+      --border:    rgba(255,255,255,0.07);
+      --gold:      #c9a84c;
+      --gold2:     #e8c97a;
+      --text:      #e2ddd6;
+      --text-dim:  #8a8580;
+      --accent:    #7b6ee0;
+      --radius:    12px;
+      --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ===== NOISE OVERLAY ===== */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 256px;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 max(2rem, 5vw);
+      height: 68px;
+      background: rgba(13,13,15,0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+    }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a {
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      transition: color var(--transition);
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -3px; left: 0; right: 0;
+      height: 1px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transition: transform var(--transition);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: flex-start;
+      padding: 68px max(2rem, 8vw) 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 50%, rgba(123,110,224,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 80%, rgba(201,168,76,0.04) 0%, transparent 60%);
+    }
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .hero-eyebrow::before {
+      content: ''; width: 40px; height: 1px; background: var(--gold);
+    }
+    .hero-title {
+      font-family: 'Noto Serif JP', serif;
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+    .hero-title span { color: var(--gold); }
+    .hero-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2.5vw, 1.6rem);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--text-dim);
+      margin-bottom: 2rem;
+    }
+    .hero-desc {
+      max-width: 480px;
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      line-height: 1.9;
+      margin-bottom: 3rem;
+    }
+    .hero-cta {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.75rem 2rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      transition: all var(--transition);
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: #0d0d0f;
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--gold2); transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+    .hero-scroll {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--text-dim);
+      animation: float 2.5s ease-in-out infinite;
+    }
+    .hero-scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+    }
+    @keyframes float {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+
+    /* ===== SECTION COMMON ===== */
+    section {
+      padding: 6rem max(2rem, 8vw);
+    }
+    .section-header {
+      margin-bottom: 4rem;
+    }
+    .section-tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-family: 'Noto Serif JP', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 300;
+      line-height: 1.2;
+    }
+    .section-line {
+      width: 60px; height: 1px;
+      background: linear-gradient(to right, var(--gold), transparent);
+      margin-top: 1.25rem;
+    }
+
+    /* ===== BOOKS ===== */
+    #books { background: var(--bg2); }
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+      gap: 2px;
+    }
+    .book-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      display: flex;
+      gap: 1.75rem;
+      transition: border-color var(--transition), transform var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .book-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: linear-gradient(to bottom, var(--gold), var(--accent));
+      transform: scaleY(0);
+      transition: transform var(--transition);
+    }
+    .book-card:hover { border-color: rgba(201,168,76,0.25); transform: translateY(-3px); }
+    .book-card:hover::before { transform: scaleY(1); }
+    .book-cover-wrap {
+      flex-shrink: 0;
+      width: 90px;
+    }
+    .book-cover {
+      width: 90px; height: 130px;
+      object-fit: cover;
+      border-radius: 3px;
+      box-shadow: 4px 6px 20px rgba(0,0,0,0.5);
+    }
+    .book-cover-placeholder {
+      width: 90px; height: 130px;
+      border-radius: 3px;
+      box-shadow: 4px 6px 20px rgba(0,0,0,0.5);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 0.5rem;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.2);
+      background: linear-gradient(145deg, #1e1e2a, #15151f);
+      border: 1px solid var(--border);
+    }
+    .book-cover-placeholder svg {
+      opacity: 0.25;
+    }
+    .book-info { flex: 1; min-width: 0; }
+    .book-series {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.4rem;
+    }
+    .book-title {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 0.3rem;
+    }
+    .book-author {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-bottom: 0.75rem;
+    }
+    .book-meta {
+      display: flex; flex-wrap: wrap; gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+    .book-badge {
+      font-size: 0.65rem;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 2px;
+    }
+    .book-synopsis {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      line-height: 1.8;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ===== WORKS ===== */
+    #works { background: var(--bg); }
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+      gap: 1.5rem;
+    }
+    .work-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      transition: all var(--transition);
+      display: flex; flex-direction: column;
+      gap: 0.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .work-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(123,110,224,0.04), transparent);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .work-card:hover { border-color: rgba(123,110,224,0.35); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+    .work-card:hover::after { opacity: 1; }
+    .work-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(123,110,224,0.2), rgba(201,168,76,0.1));
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .work-name {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .work-desc {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      line-height: 1.8;
+      flex: 1;
+    }
+    .work-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .work-tag {
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 20px;
+      background: rgba(123,110,224,0.1);
+      border: 1px solid rgba(123,110,224,0.2);
+      color: var(--accent);
+    }
+    .work-link {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+      transition: gap var(--transition);
+    }
+    .work-link:hover { gap: 0.7rem; }
+    .work-link svg { flex-shrink: 0; }
+
+    /* ===== ABOUT ===== */
+    #about {
+      background: var(--bg2);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    @media (max-width: 800px) { #about { grid-template-columns: 1fr; gap: 3rem; } }
+    .about-text p {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      line-height: 2;
+      margin-bottom: 1rem;
+    }
+    .about-text p:last-child { margin-bottom: 0; }
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .stat-box {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 300;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    /* ===== CONTACT / FOOTER ===== */
+    footer {
+      padding: 4rem max(2rem, 8vw) 3rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+    .footer-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    .footer-copy {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+    .footer-links {
+      display: flex; gap: 1.5rem;
+    }
+    .footer-links a {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      transition: color var(--transition);
+    }
+    .footer-links a:hover { color: var(--gold); }
+
+    /* ===== ADD/EDIT MODAL ===== */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      padding: 2rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity var(--transition);
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      width: 100%; max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(20px);
+      transition: transform var(--transition);
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-title {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-group { margin-bottom: 1.25rem; }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.4rem;
+    }
+    input, textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.65rem 0.9rem;
+      color: var(--text);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 0.87rem;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    input:focus, textarea:focus { border-color: var(--gold); }
+    textarea { resize: vertical; min-height: 90px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .modal-actions { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem; }
+    .btn-sm { padding: 0.6rem 1.5rem; font-size: 0.75rem; }
+    .btn-danger {
+      background: rgba(224,80,80,0.12);
+      color: #e05050;
+      border: 1px solid rgba(224,80,80,0.2);
+    }
+    .btn-danger:hover { background: rgba(224,80,80,0.2); }
+
+    /* ===== ADD BUTTONS ===== */
+    .add-card {
+      background: transparent;
+      border: 1px dashed rgba(255,255,255,0.12);
+      display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all var(--transition);
+      padding: 2rem;
+      border-radius: var(--radius);
+    }
+    .add-card:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ===== FADE IN ===== */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ===== RESPONSIVE NAV ===== */
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .hero { padding-top: 100px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">宮之森大悟</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#books">Books</a>
+    <a href="#works">Works</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="hero-eyebrow">Portfolio</div>
+  <h1 class="hero-title">宮之森<span>大悟</span></h1>
+  <p class="hero-subtitle">Novelist &amp; Programmer</p>
+  <p class="hero-desc">
+    言葉とコードの両方を武器に、物語と体験を作り続けています。<br>
+    書くこととつくること、その境界を自由に行き来しながら。
+  </p>
+  <div class="hero-cta">
+    <a href="#books" class="btn btn-primary">著書を見る</a>
+    <a href="#works" class="btn btn-outline">制作サイト一覧</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- BOOKS -->
+<section id="books">
+  <div class="section-header fade-in">
+    <div class="section-tag">Published Works</div>
+    <h2 class="section-title">著書</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="books-grid" id="booksGrid">
+    <!-- BOOK CARDS injected by JS -->
+  </div>
+  <div style="margin-top:1.5rem;">
+    <button class="add-card" id="addBookBtn" style="width:100%; border-radius:2px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+      著書を追加する
+    </button>
+  </div>
+</section>
+
+<!-- WORKS -->
+<section id="works">
+  <div class="section-header fade-in">
+    <div class="section-tag">Development</div>
+    <h2 class="section-title">制作サイト</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="works-grid" id="worksGrid">
+    <!-- WORK CARDS injected by JS -->
+  </div>
+  <div style="margin-top:1.5rem;">
+    <button class="add-card" id="addWorkBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+      サイトを追加する
+    </button>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-text fade-in">
+    <div class="section-tag">About</div>
+    <h2 class="section-title" style="margin-bottom:1.5rem;">プロフィール</h2>
+    <div class="section-line" style="margin-bottom:2rem;"></div>
+    <p>
+      小説家としてフィクションの世界を描く一方、プログラマーとしてWebサービスやツールを設計・開発しています。物語とエンジニアリングは、どちらも「ゼロから何かを生み出す」という意味で同じ行為だと感じています。
+    </p>
+    <p>
+      言語はその人の思考の枠組みを形成します。日本語で物語を書くことも、プログラミング言語でシステムを設計することも、私にとっては地続きの営みです。
+    </p>
+    <p>
+      現在も執筆と開発を並行して行っています。新作情報・制作物は随時このページで更新します。
+    </p>
+  </div>
+  <div class="about-stats fade-in">
+    <div class="stat-box">
+      <div class="stat-num" id="statBooks">0</div>
+      <div class="stat-label">刊行作品</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statWorks">0</div>
+      <div class="stat-label">制作サイト</div>
+    </div>
+    <div class="stat-box" style="grid-column: span 2;">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">書きたい物語</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER / CONTACT -->
+<footer id="contact">
+  <div>
+    <div class="footer-brand">宮之森大悟</div>
+    <div class="footer-copy">© 2026 Daigo Miyonomori. All rights reserved.</div>
+  </div>
+  <div class="footer-links">
+    <a href="mailto:ds20100531@gmail.com">Email</a>
+    <a href="https://twitter.com/" target="_blank" rel="noopener">X / Twitter</a>
+    <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</footer>
+
+<!-- BOOK MODAL -->
+<div class="modal-overlay" id="bookModal">
+  <div class="modal">
+    <div class="modal-title" id="bookModalTitle">著書を追加</div>
+    <div class="form-group">
+      <label>書影URL（任意）</label>
+      <input type="url" id="bCover" placeholder="https://example.com/cover.jpg" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>タイトル *</label>
+        <input type="text" id="bTitle" required placeholder="作品タイトル" />
+      </div>
+      <div class="form-group">
+        <label>シリーズ名（任意）</label>
+        <input type="text" id="bSeries" placeholder="シリーズ名" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>著者名 *</label>
+        <input type="text" id="bAuthor" required placeholder="宮之森大悟" />
+      </div>
+      <div class="form-group">
+        <label>発売日 *</label>
+        <input type="date" id="bDate" required />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>ISBN</label>
+      <input type="text" id="bISBN" placeholder="978-4-XXXXXXX-XX-X" />
+    </div>
+    <div class="form-group">
+      <label>あらすじ *</label>
+      <textarea id="bSynopsis" required placeholder="作品のあらすじを入力してください..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-sm" id="bookModalClose">キャンセル</button>
+      <button class="btn btn-danger btn-sm" id="bookDeleteBtn" style="display:none;">削除</button>
+      <button class="btn btn-primary btn-sm" id="bookSaveBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- WORK MODAL -->
+<div class="modal-overlay" id="workModal">
+  <div class="modal">
+    <div class="modal-title" id="workModalTitle">サイトを追加</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>サイト名 *</label>
+        <input type="text" id="wName" required placeholder="サービス名" />
+      </div>
+      <div class="form-group">
+        <label>アイコン（絵文字）</label>
+        <input type="text" id="wIcon" placeholder="🌐" maxlength="2" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>URL *</label>
+      <input type="url" id="wUrl" required placeholder="https://example.com" />
+    </div>
+    <div class="form-group">
+      <label>説明 *</label>
+      <textarea id="wDesc" required placeholder="サイトの説明を入力してください..." style="min-height:70px;"></textarea>
+    </div>
+    <div class="form-group">
+      <label>タグ（カンマ区切り）</label>
+      <input type="text" id="wTags" placeholder="React, TypeScript, API" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-sm" id="workModalClose">キャンセル</button>
+      <button class="btn btn-danger btn-sm" id="workDeleteBtn" style="display:none;">削除</button>
+      <button class="btn btn-primary btn-sm" id="workSaveBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ======== DATA (localStorage) ======== */
+const BOOKS_KEY = 'miyonomori_books';
+const WORKS_KEY = 'miyonomori_works';
+
+const DEFAULT_BOOKS = [
+  {
+    id: 1,
+    cover: '',
+    title: '深夜の羅針盤',
+    series: '',
+    author: '宮之森大悟',
+    date: '2024-03-15',
+    isbn: '978-4-000000-00-1',
+    synopsis: '都市に潜む謎の組織を追う元刑事・荻田透は、ある夜、記憶を持たない少女と出会う。彼女の過去を辿るうちに、自分自身が封印した真実と向き合わなければならなくなる。記憶と喪失、それでも生きる意味を問う現代ミステリー。',
+  },
+  {
+    id: 2,
+    cover: '',
+    title: '星の棲む場所',
+    series: '天架シリーズ',
+    author: '宮之森大悟',
+    date: '2023-07-20',
+    isbn: '978-4-000000-00-2',
+    synopsis: '宇宙開発が日常になった近未来。地球を離れ、木星の衛星に移住した少女・羽奈は、廃墟となった研究施設で一つの日記帳を発見する。そこに記されていたのは、百年前に同じ場所で生きた少年の声だった。',
+  },
+];
+
+const DEFAULT_WORKS = [
+  {
+    id: 1,
+    name: 'Story Archive',
+    icon: '📖',
+    url: 'https://example.com/story-archive',
+    desc: '短編小説のアーカイブサイト。過去に発表した短編・掌編を無料公開しています。検索・タグ機能付き。',
+    tags: ['Next.js', 'Tailwind CSS', 'Vercel'],
+  },
+  {
+    id: 2,
+    name: 'TextDiff Online',
+    icon: '🔍',
+    url: 'https://example.com/textdiff',
+    desc: 'ブラウザで動くテキスト差分チェックツール。原稿の改稿作業を効率化するために開発しました。',
+    tags: ['Vanilla JS', 'CSS Grid', 'PWA'],
+  },
+  {
+    id: 3,
+    name: 'NovelTimer',
+    icon: '⏱',
+    url: 'https://example.com/noveltimer',
+    desc: '執筆に特化したポモドーロタイマー。目標文字数・執筆時間の記録・グラフ表示が可能。',
+    tags: ['React', 'TypeScript', 'Chart.js'],
+  },
+];
+
+function loadBooks() {
+  try {
+    const s = localStorage.getItem(BOOKS_KEY);
+    return s ? JSON.parse(s) : DEFAULT_BOOKS;
+  } catch { return DEFAULT_BOOKS; }
+}
+function saveBooks(arr) { localStorage.setItem(BOOKS_KEY, JSON.stringify(arr)); }
+function loadWorks() {
+  try {
+    const s = localStorage.getItem(WORKS_KEY);
+    return s ? JSON.parse(s) : DEFAULT_WORKS;
+  } catch { return DEFAULT_WORKS; }
+}
+function saveWorks(arr) { localStorage.setItem(WORKS_KEY, JSON.stringify(arr)); }
+
+/* ======== RENDER BOOKS ======== */
+function formatDate(d) {
+  if (!d) return '';
+  const dt = new Date(d);
+  return `${dt.getFullYear()}年${dt.getMonth()+1}月${dt.getDate()}日`;
+}
+
+function renderBooks() {
+  const books = loadBooks();
+  const grid = document.getElementById('booksGrid');
+  grid.innerHTML = '';
+  books.forEach(b => {
+    const card = document.createElement('div');
+    card.className = 'book-card fade-in';
+    card.innerHTML = `
+      <div class="book-cover-wrap">
+        ${b.cover
+          ? `<img class="book-cover" src="${escHtml(b.cover)}" alt="${escHtml(b.title)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+             <div class="book-cover-placeholder" style="display:none;">
+               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+               書影
+             </div>`
+          : `<div class="book-cover-placeholder">
+               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+               書影
+             </div>`
+        }
+      </div>
+      <div class="book-info">
+        ${b.series ? `<div class="book-series">${escHtml(b.series)}</div>` : ''}
+        <div class="book-title">${escHtml(b.title)}</div>
+        <div class="book-author">${escHtml(b.author)}</div>
+        <div class="book-meta">
+          ${b.date ? `<span class="book-badge">${formatDate(b.date)}</span>` : ''}
+          ${b.isbn ? `<span class="book-badge">ISBN ${escHtml(b.isbn)}</span>` : ''}
+        </div>
+        <div class="book-synopsis">${escHtml(b.synopsis)}</div>
+      </div>
+      <button class="book-edit-btn" title="編集" style="position:absolute;top:1rem;right:1rem;background:none;border:none;cursor:pointer;opacity:0.3;transition:opacity 0.2s;" onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=0.3" data-id="${b.id}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    `;
+    card.querySelector('.book-edit-btn').addEventListener('click', () => openBookModal(b.id));
+    grid.appendChild(card);
+  });
+  document.getElementById('statBooks').textContent = books.length;
+  observeFade();
+}
+
+/* ======== RENDER WORKS ======== */
+function renderWorks() {
+  const works = loadWorks();
+  const grid = document.getElementById('worksGrid');
+  grid.innerHTML = '';
+  works.forEach(w => {
+    const card = document.createElement('div');
+    card.className = 'work-card fade-in';
+    const tagsHtml = (w.tags||[]).map(t => `<span class="work-tag">${escHtml(t)}</span>`).join('');
+    card.innerHTML = `
+      <div class="work-icon">${w.icon || '🌐'}</div>
+      <div class="work-name">${escHtml(w.name)}</div>
+      <div class="work-desc">${escHtml(w.desc)}</div>
+      <div class="work-tags">${tagsHtml}</div>
+      <a href="${escHtml(w.url)}" target="_blank" rel="noopener" class="work-link">
+        サイトを開く
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <button class="work-edit-btn" title="編集" style="position:absolute;top:1rem;right:1rem;background:none;border:none;cursor:pointer;opacity:0;transition:opacity 0.2s;" data-id="${w.id}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    `;
+    card.style.position = 'relative';
+    card.addEventListener('mouseenter', () => card.querySelector('.work-edit-btn').style.opacity = '1');
+    card.addEventListener('mouseleave', () => card.querySelector('.work-edit-btn').style.opacity = '0');
+    card.querySelector('.work-edit-btn').addEventListener('click', e => { e.preventDefault(); openWorkModal(w.id); });
+    grid.appendChild(card);
+  });
+  document.getElementById('statWorks').textContent = works.length;
+  observeFade();
+}
+
+/* ======== BOOK MODAL ======== */
+let editingBookId = null;
+
+function openBookModal(id) {
+  editingBookId = id || null;
+  const modal = document.getElementById('bookModal');
+  const title = document.getElementById('bookModalTitle');
+  const delBtn = document.getElementById('bookDeleteBtn');
+  if (id) {
+    const book = loadBooks().find(b => b.id === id);
+    if (!book) return;
+    title.textContent = '著書を編集';
+    delBtn.style.display = 'inline-flex';
+    document.getElementById('bCover').value = book.cover || '';
+    document.getElementById('bTitle').value = book.title;
+    document.getElementById('bSeries').value = book.series || '';
+    document.getElementById('bAuthor').value = book.author;
+    document.getElementById('bDate').value = book.date || '';
+    document.getElementById('bISBN').value = book.isbn || '';
+    document.getElementById('bSynopsis').value = book.synopsis;
+  } else {
+    title.textContent = '著書を追加';
+    delBtn.style.display = 'none';
+    ['bCover','bTitle','bSeries','bAuthor','bDate','bISBN','bSynopsis'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('bAuthor').value = '宮之森大悟';
+  }
+  modal.classList.add('open');
+}
+
+document.getElementById('addBookBtn').addEventListener('click', () => openBookModal(null));
+document.getElementById('bookModalClose').addEventListener('click', () => document.getElementById('bookModal').classList.remove('open'));
+document.getElementById('bookModal').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('open'); });
+
+document.getElementById('bookSaveBtn').addEventListener('click', () => {
+  const title = document.getElementById('bTitle').value.trim();
+  const author = document.getElementById('bAuthor').value.trim();
+  const synopsis = document.getElementById('bSynopsis').value.trim();
+  if (!title || !author || !synopsis) { alert('タイトル・著者名・あらすじは必須です'); return; }
+  const books = loadBooks();
+  const data = {
+    cover: document.getElementById('bCover').value.trim(),
+    title,
+    series: document.getElementById('bSeries').value.trim(),
+    author,
+    date: document.getElementById('bDate').value,
+    isbn: document.getElementById('bISBN').value.trim(),
+    synopsis,
+  };
+  if (editingBookId) {
+    const idx = books.findIndex(b => b.id === editingBookId);
+    if (idx !== -1) books[idx] = { ...books[idx], ...data };
+  } else {
+    data.id = Date.now();
+    books.push(data);
+  }
+  saveBooks(books);
+  renderBooks();
+  document.getElementById('bookModal').classList.remove('open');
+});
+
+document.getElementById('bookDeleteBtn').addEventListener('click', () => {
+  if (!editingBookId) return;
+  if (!confirm('この著書を削除しますか？')) return;
+  const books = loadBooks().filter(b => b.id !== editingBookId);
+  saveBooks(books);
+  renderBooks();
+  document.getElementById('bookModal').classList.remove('open');
+});
+
+/* ======== WORK MODAL ======== */
+let editingWorkId = null;
+
+function openWorkModal(id) {
+  editingWorkId = id || null;
+  const modal = document.getElementById('workModal');
+  const title = document.getElementById('workModalTitle');
+  const delBtn = document.getElementById('workDeleteBtn');
+  if (id) {
+    const work = loadWorks().find(w => w.id === id);
+    if (!work) return;
+    title.textContent = 'サイトを編集';
+    delBtn.style.display = 'inline-flex';
+    document.getElementById('wName').value = work.name;
+    document.getElementById('wIcon').value = work.icon || '';
+    document.getElementById('wUrl').value = work.url;
+    document.getElementById('wDesc').value = work.desc;
+    document.getElementById('wTags').value = (work.tags||[]).join(', ');
+  } else {
+    title.textContent = 'サイトを追加';
+    delBtn.style.display = 'none';
+    ['wName','wIcon','wUrl','wDesc','wTags'].forEach(id => document.getElementById(id).value = '');
+  }
+  modal.classList.add('open');
+}
+
+document.getElementById('addWorkBtn').addEventListener('click', () => openWorkModal(null));
+document.getElementById('workModalClose').addEventListener('click', () => document.getElementById('workModal').classList.remove('open'));
+document.getElementById('workModal').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('open'); });
+
+document.getElementById('workSaveBtn').addEventListener('click', () => {
+  const name = document.getElementById('wName').value.trim();
+  const url = document.getElementById('wUrl').value.trim();
+  const desc = document.getElementById('wDesc').value.trim();
+  if (!name || !url || !desc) { alert('サイト名・URL・説明は必須です'); return; }
+  const works = loadWorks();
+  const rawTags = document.getElementById('wTags').value;
+  const tags = rawTags ? rawTags.split(',').map(t => t.trim()).filter(Boolean) : [];
+  const data = {
+    name,
+    icon: document.getElementById('wIcon').value.trim() || '🌐',
+    url,
+    desc,
+    tags,
+  };
+  if (editingWorkId) {
+    const idx = works.findIndex(w => w.id === editingWorkId);
+    if (idx !== -1) works[idx] = { ...works[idx], ...data };
+  } else {
+    data.id = Date.now();
+    works.push(data);
+  }
+  saveWorks(works);
+  renderWorks();
+  document.getElementById('workModal').classList.remove('open');
+});
+
+document.getElementById('workDeleteBtn').addEventListener('click', () => {
+  if (!editingWorkId) return;
+  if (!confirm('このサイトを削除しますか？')) return;
+  const works = loadWorks().filter(w => w.id !== editingWorkId);
+  saveWorks(works);
+  renderWorks();
+  document.getElementById('workModal').classList.remove('open');
+});
+
+/* ======== UTILS ======== */
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ======== INTERSECTION OBSERVER (fade in) ======== */
+function observeFade() {
+  const els = document.querySelectorAll('.fade-in:not(.visible)');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  els.forEach(el => obs.observe(el));
+}
+
+/* ======== INIT ======== */
+renderBooks();
+renderWorks();
+observeFade();
+</script>
+</body>
+</html>

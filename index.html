@@ -186,6 +186,8 @@ hr.div{border:none;border-top:1px solid var(--border);margin:14px 0;}
 </div>
 <div id="toast"></div>
 <input type="file" id="fileInput" accept=".json,.csv" onchange="handleImport(event)">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 
 <script>
 // ── STORAGE KEYS ──────────────────────────────────────────
@@ -704,6 +706,52 @@ function settingsHTML(){
     <hr class="div">
     <div class="sec-ttl" style="color:var(--danger);">危険ゾーン</div>
     <button class="btn btn-d" onclick="clearAll()">🗑️ すべての記録を削除</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">☁️ Firebase 連携</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+      <span style="font-size:12px;color:var(--muted);">接続状態:</span>
+      <span class="badge ${fbConfigured?'b-g':'b-gr'}">${fbConfigured?'✓ 接続済み':'未接続'}</span>
+      ${fbConfigured?`<span style="font-size:11px;color:var(--muted);">ドキュメント: ${esc(getFbCfg()?.docId||'main')}</span>`:''}
+    </div>
+
+    <div class="sec-ttl">Firebaseの設定情報</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">API Key <span style="color:var(--danger);">*</span></div>
+        <input type="text" id="fb_apiKey" value="${esc(getFbCfg()?.apiKey||'')}" placeholder="AIzaSy..." style="width:100%;" autocomplete="off">
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Auth Domain</div>
+        <input type="text" id="fb_authDomain" value="${esc(getFbCfg()?.authDomain||'')}" placeholder="your-project.firebaseapp.com" style="width:100%;">
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Project ID <span style="color:var(--danger);">*</span></div>
+        <input type="text" id="fb_projectId" value="${esc(getFbCfg()?.projectId||'')}" placeholder="your-project-id" style="width:100%;">
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:3px;">ドキュメントID <span style="color:var(--muted);">（同じIDで複数端末が同期されます）</span></div>
+        <input type="text" id="fb_docId" value="${esc(getFbCfg()?.docId||'main')}" placeholder="main" style="width:100%;">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:${fbConfigured?'14px':'0'};">
+      <button class="btn btn-p" onclick="fbConnect()">接続する</button>
+      ${getFbCfg()?`<button class="btn btn-d btn-sm" onclick="fbClearConfig()">設定を削除</button>`:''}
+    </div>
+
+    ${fbConfigured?`
+    <hr class="div">
+    <div class="sec-ttl">データ同期</div>
+    <div class="io-grp" style="margin-bottom:10px;">
+      <button id="fbUpBtn" class="btn btn-s" onclick="fbUpload()">☁️ アップロード</button>
+      <button id="fbDlBtn" class="btn btn-s" onclick="fbDownload()">📲 ダウンロード</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);line-height:1.6;">
+      ⚠️ Firestore のセキュリティルールを設定してください。<br>
+      テスト用ルール例：<code style="background:var(--surface2);padding:2px 5px;border-radius:3px;font-size:10px;">allow read, write: if true;</code>
+    </div>
+    `:''}
   </div>`;
 }
 
@@ -719,6 +767,106 @@ function addTask(){
 function delTask(id){
   if(!confirm('このタスクを削除しますか？')) return;
   S.tasks=S.tasks.filter(t=>t.id!==id); saveTasks(); render();
+}
+
+// ── FIREBASE ──────────────────────────────────────────────
+const FB_KEY = 'cj_firebase_cfg';
+let fbDb = null, fbConfigured = false;
+
+function getFbCfg() {
+  try { return JSON.parse(localStorage.getItem(FB_KEY)||'null'); } catch(e) { return null; }
+}
+function saveFbCfg(cfg) { localStorage.setItem(FB_KEY, JSON.stringify(cfg)); }
+
+function fbInit(cfg) {
+  if (typeof firebase === 'undefined') return false;
+  try {
+    if (firebase.apps.length === 0) {
+      firebase.initializeApp({ apiKey:cfg.apiKey, authDomain:cfg.authDomain, projectId:cfg.projectId });
+    }
+    fbDb = firebase.firestore();
+    fbConfigured = true;
+    return true;
+  } catch(e) {
+    // If already initialized (same config), just get firestore
+    try { fbDb = firebase.firestore(); fbConfigured = true; return true; } catch(e2) {}
+    fbConfigured = false; fbDb = null;
+    return false;
+  }
+}
+
+function fbConnect() {
+  if (typeof firebase === 'undefined') { toast('Firebase SDKが未読み込みです','err'); return; }
+  const apiKey      = document.getElementById('fb_apiKey').value.trim();
+  const authDomain  = document.getElementById('fb_authDomain').value.trim();
+  const projectId   = document.getElementById('fb_projectId').value.trim();
+  const docId       = document.getElementById('fb_docId').value.trim() || 'main';
+  if (!apiKey || !projectId) { toast('APIキーとプロジェクトIDは必須です','err'); return; }
+  const cfg = { apiKey, authDomain, projectId, docId };
+  saveFbCfg(cfg);
+  const ok = fbInit(cfg);
+  if (ok) {
+    toast('Firebase 接続成功 ✓','ok');
+  } else {
+    toast('Firebase 接続失敗。設定を確認してください','err');
+  }
+  render();
+}
+
+function fbClearConfig() {
+  if (!confirm('Firebase設定を削除しますか？')) return;
+  localStorage.removeItem(FB_KEY);
+  fbConfigured = false; fbDb = null;
+  toast('Firebase設定を削除しました','ok'); render();
+}
+
+function fbDocPath() {
+  const cfg = getFbCfg();
+  return `journals/${cfg?.docId || 'main'}`;
+}
+
+async function fbUpload() {
+  if (!fbConfigured || !fbDb) { toast('Firebaseが設定されていません','err'); return; }
+  try {
+    const btn = document.getElementById('fbUpBtn');
+    if (btn) { btn.disabled=true; btn.textContent='送信中…'; }
+    await fbDb.doc(fbDocPath()).set({
+      tasks: S.tasks,
+      records: S.records,
+      settings: S.settings,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    toast('Firebaseへアップロードしました ☁️','ok');
+  } catch(e) {
+    toast('アップロード失敗: ' + e.message,'err');
+    console.error(e);
+  } finally {
+    const btn = document.getElementById('fbUpBtn');
+    if (btn) { btn.disabled=false; btn.textContent='☁️ アップロード'; }
+  }
+}
+
+async function fbDownload() {
+  if (!fbConfigured || !fbDb) { toast('Firebaseが設定されていません','err'); return; }
+  try {
+    const btn = document.getElementById('fbDlBtn');
+    if (btn) { btn.disabled=true; btn.textContent='取得中…'; }
+    const snap = await fbDb.doc(fbDocPath()).get();
+    if (!snap.exists) { toast('Firebaseにデータが見つかりませんでした','err'); return; }
+    const data = snap.data();
+    if (data.tasks)    S.tasks   = data.tasks;
+    if (data.records)  S.records = data.records;
+    if (data.settings) S.settings = {...S.settings, ...data.settings};
+    saveTasks(); saveRec(); saveCfg();
+    render();
+    toast('Firebaseからダウンロードしました 📲','ok');
+  } catch(e) {
+    toast('ダウンロード失敗: ' + e.message,'err');
+    console.error(e);
+  } finally {
+    const btn = document.getElementById('fbDlBtn');
+    if (btn) { btn.disabled=false; btn.textContent='📲 ダウンロード'; }
+  }
 }
 
 // ── SLEEP LINE CHART (SVG) ────────────────────────────────
@@ -894,6 +1042,23 @@ function toast(msg,type=''){
 load();
 const now=new Date();
 document.getElementById('hdrDate').textContent=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日（${DJ[now.getDay()]}）`;
+
+// Auto-connect Firebase if config is saved
+(function(){
+  const cfg = getFbCfg();
+  if (!cfg) return;
+  let attempts = 0;
+  const tryInit = () => {
+    if (typeof firebase !== 'undefined') {
+      const ok = fbInit(cfg);
+      if (ok) render(); // refresh settings badge
+    } else if (++attempts < 15) {
+      setTimeout(tryInit, 250);
+    }
+  };
+  setTimeout(tryInit, 150);
+})();
+
 render();
 </script>
 </body>
