@@ -163,7 +163,10 @@ hr.div{border:none;border-top:1px solid var(--border);margin:14px 0;}
 <div class="app">
   <div class="hdr">
     <div class="logo">Creator <em>Journal</em></div>
-    <div class="hdr-date" id="hdrDate"></div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div id="syncStatus" style="font-size:11px;display:none;"></div>
+      <div class="hdr-date" id="hdrDate"></div>
+    </div>
   </div>
   <nav class="nav">
     <button class="nb active" data-tab="today" onclick="switchTab('today')">📝 今日</button>
@@ -227,9 +230,9 @@ function load() {
     saveTasks();
   }
 }
-function saveTasks(){ localStorage.setItem(K.tasks, JSON.stringify(S.tasks)); }
-function saveRec(){ localStorage.setItem(K.records, JSON.stringify(S.records)); }
-function saveCfg(){ localStorage.setItem(K.settings, JSON.stringify(S.settings)); }
+function saveTasks(){ localStorage.setItem(K.tasks, JSON.stringify(S.tasks)); fbAutoSync(); }
+function saveRec(){   localStorage.setItem(K.records, JSON.stringify(S.records)); fbAutoSync(); }
+function saveCfg(){   localStorage.setItem(K.settings, JSON.stringify(S.settings)); }
 
 // ── DATE UTILS ────────────────────────────────────────────
 const DJ = ['日','月','火','水','木','金','土'];
@@ -811,6 +814,46 @@ function fbConnect() {
     toast('Firebase 接続失敗。設定を確認してください','err');
   }
   render();
+}
+
+// Auto-sync with 1.5s debounce
+let _fbTimer = null;
+function fbAutoSync() {
+  if (!fbConfigured || !fbDb) return;
+  clearTimeout(_fbTimer);
+  setSyncStatus('pending');
+  _fbTimer = setTimeout(async () => {
+    setSyncStatus('syncing');
+    try {
+      await fbDb.doc(fbDocPath()).set({
+        tasks: S.tasks,
+        records: S.records,
+        settings: S.settings,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      setSyncStatus('ok');
+    } catch(e) {
+      setSyncStatus('err');
+      console.error('Auto-sync failed:', e);
+    }
+  }, 1500);
+}
+
+function setSyncStatus(state) {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  const map = {
+    pending: { text:'☁️ 同期待ち…',   color:'var(--muted)' },
+    syncing: { text:'🔄 同期中…',      color:'var(--accent)' },
+    ok:      { text:'✓ 同期済み',       color:'var(--g3)' },
+    err:     { text:'⚠ 同期失敗',      color:'var(--danger)' },
+  };
+  const s = map[state];
+  if (!s) { el.style.display='none'; return; }
+  el.textContent = s.text;
+  el.style.color = s.color;
+  el.style.display = 'block';
+  if (state === 'ok') setTimeout(() => { el.style.display='none'; }, 3000);
 }
 
 function fbClearConfig() {
